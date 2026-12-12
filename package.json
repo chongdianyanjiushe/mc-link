@@ -1,0 +1,15 @@
+{
+  "name": "mclink",
+  "version": "1.7.2",
+  "private": true,
+  "type": "module",
+  "description": "MCLink — Modrinth 整合包/模组下载器与 Minecraft 启动器",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:e2e": "node scripts/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

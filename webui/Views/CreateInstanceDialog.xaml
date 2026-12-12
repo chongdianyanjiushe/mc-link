@@ -1,0 +1,167 @@
+<Window x:Class="MCLink.App.Views.CreateInstanceDialog"
+        Icon="pack://application:,,,/Assets/app-dark.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="新建实例"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Width="640"
+        SizeToContent="Height"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSoftBrush}" />
+            <Setter Property="Margin" Value="0,14,0,7" />
+        </Style>
+
+        <Style x:Key="LoaderCheck" TargetType="CheckBox" BasedOn="{StaticResource CheckSquare}">
+            <Setter Property="Width" Value="96" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="HintText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="18" />
+        </Style>
+
+    </Window.Resources>
+
+    <Border x:Name="DialogShell" CornerRadius="16" Background="#161B22"
+            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
+            RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform>
+            <ScaleTransform ScaleX="1" ScaleY="1" />
+        </Border.RenderTransform>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="42" ShadowDepth="10" Direction="270" Color="Black" Opacity="0.6" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Grid Grid.Row="0" Margin="26,20,18,0">
+                <TextBlock Text="新建实例" FontSize="17" FontWeight="Bold"
+                           Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" />
+                <Button Style="{DynamicResource BtnIcon}" Width="30" Height="30" HorizontalAlignment="Right"
+                        Click="OnCancel" ToolTip="关闭">
+                    <Path Data="{DynamicResource IconClose}" Width="15" Height="15" Stretch="Uniform"
+                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Button>
+            </Grid>
+
+            <!-- 表单 -->
+            <StackPanel Grid.Row="1" Margin="26,8,26,18">
+
+                <TextBlock Text="实例名称" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="NameBox" Style="{DynamicResource InputTextBoxHint}" Height="38"
+                         Tag="例如：我的 1.21 冒险整合包" TextChanged="OnNameChanged" />
+
+                <TextBlock Text="游戏版本" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="VersionCombo" Style="{DynamicResource Combo}" Height="38"
+                          IsEditable="True" IsTextSearchEnabled="True"
+                          SelectionChanged="OnVersionChanged"
+                          TextBoxBase.TextChanged="OnVersionTextChanged" />
+
+                <TextBlock Text="加载器（每个加载器一行：选择一个基础加载器，OptiFine 可同时勾选）"
+                           Style="{StaticResource FieldLabel}" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <CheckBox x:Name="FabricCheck" Grid.Row="0" Grid.Column="0" Style="{StaticResource LoaderCheck}"
+                              Content="Fabric" Tag="fabric" Checked="OnLoaderChecked" Unchecked="OnLoaderChecked"
+                              Margin="0,0,0,10" />
+                    <ComboBox x:Name="FabricCombo" Grid.Row="0" Grid.Column="1" Style="{DynamicResource Combo}"
+                              Height="36" Margin="0,0,0,10" IsEnabled="False" />
+
+                    <CheckBox x:Name="ForgeCheck" Grid.Row="1" Grid.Column="0" Style="{StaticResource LoaderCheck}"
+                              Content="Forge" Tag="forge" Checked="OnLoaderChecked" Unchecked="OnLoaderChecked"
+                              Margin="0,0,0,10" />
+                    <ComboBox x:Name="ForgeCombo" Grid.Row="1" Grid.Column="1" Style="{DynamicResource Combo}"
+                              Height="36" Margin="0,0,0,10" IsEnabled="False" />
+
+                    <CheckBox x:Name="NeoForgeCheck" Grid.Row="2" Grid.Column="0" Style="{StaticResource LoaderCheck}"
+                              Content="NeoForge" Tag="neoforge" Checked="OnLoaderChecked" Unchecked="OnLoaderChecked"
+                              Margin="0,0,0,10" />
+                    <ComboBox x:Name="NeoForgeCombo" Grid.Row="2" Grid.Column="1" Style="{DynamicResource Combo}"
+                              Height="36" Margin="0,0,0,10" IsEnabled="False" />
+
+                    <CheckBox x:Name="QuiltCheck" Grid.Row="3" Grid.Column="0" Style="{StaticResource LoaderCheck}"
+                              Content="Quilt" Tag="quilt" Checked="OnLoaderChecked" Unchecked="OnLoaderChecked"
+                              Margin="0,0,0,10" />
+                    <ComboBox x:Name="QuiltCombo" Grid.Row="3" Grid.Column="1" Style="{DynamicResource Combo}"
+                              Height="36" Margin="0,0,0,10" IsEnabled="False" />
+
+                    <CheckBox x:Name="OptiFineCheck" Grid.Row="4" Grid.Column="0" Style="{StaticResource LoaderCheck}"
+                              Content="OptiFine" Tag="optifine" Checked="OnLoaderChecked" Unchecked="OnLoaderChecked" />
+                    <ComboBox x:Name="OptiFineCombo" Grid.Row="4" Grid.Column="1" Style="{DynamicResource Combo}"
+                              Height="36" IsEnabled="False" />
+                </Grid>
+
+                <TextBlock Text="基础加载器只能选一个；OptiFine 可与 Forge / Fabric / Quilt 同时安装（NeoForge 不兼容）。"
+                           Style="{StaticResource HintText}" Margin="0,12,0,0" />
+                <TextBlock Text="首次启动时会自动下载游戏文件；创建后可在发现页继续安装模组。"
+                           Style="{StaticResource HintText}" Margin="0,6,0,0" />
+
+                <Border x:Name="ErrorBar" Margin="0,12,0,0" CornerRadius="8" Padding="12,8"
+                        Background="#33FF6B6B" BorderBrush="#55FF6B6B" BorderThickness="1"
+                        Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{DynamicResource IconAlert}" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="#FFB3B3" StrokeThickness="1.8"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ErrorText" FontSize="12" Margin="8,0,0,0" TextWrapping="Wrap"
+                                   Foreground="#FFB3B3" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- 底部按钮 -->
+            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,1,0,0"
+                    Padding="26,14,26,16">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{DynamicResource Btn}" Height="36" MinWidth="88" Margin="0,0,10,0"
+                            Click="OnCancel" Content="取消" />
+                    <Button x:Name="CreateButton" Style="{DynamicResource BtnPrimary}" Height="36" MinWidth="124"
+                            Click="OnCreate">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{DynamicResource IconPlus}" Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="#04170C" StrokeThickness="2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                            <TextBlock x:Name="CreateText" Text="创建实例" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="#04170C" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

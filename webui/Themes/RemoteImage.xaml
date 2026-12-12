@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:MCLink.App.Controls">
+
+    <!-- 注意：WPF 在“样式/模板加载阶段”用 StaticResource 解析不到的键会静默变成 UnsetValue 并抛
+         InvalidOperationException（如“…不是属性 BorderBrush 的有效值”），所以资源字典内部一律用
+         DynamicResource（Style.BasedOn 例外，必须是 StaticResource）。 -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Tokens.xaml" />
+        <ResourceDictionary Source="Controls.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

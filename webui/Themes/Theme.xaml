@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Tokens.xaml" />
+        <ResourceDictionary Source="Controls.xaml" />
+        <ResourceDictionary Source="RemoteImage.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--
+        全球隐式样式。App.xaml 会引用本文件，这样所有控件默认就是深色外观。
+        显式的 x:Key 样式（Btn / BtnPrimary / InputTextBox ...）在 Controls.xaml 里。
+        注意：这里只能用 StaticResource —— BasedOn 被解析成 DynamicResource 时，
+        Style 会进入延迟解析路径，子窗口（CrashDialog 等）在某些加载时序下会拿不到样式，
+        表现为按钮变直角/灰色（系统默认外观）。
+    -->
+    <Style TargetType="TextBlock" BasedOn="{StaticResource TxtBase}" />
+    <Style TargetType="TextBox" BasedOn="{StaticResource InputTextBox}" />
+    <Style TargetType="PasswordBox" BasedOn="{StaticResource InputPasswordBox}" />
+    <Style TargetType="ComboBox" BasedOn="{StaticResource Combo}" />
+    <Style TargetType="Button" BasedOn="{StaticResource Btn}" />
+    <Style TargetType="Border" x:Key="PlainBorder">
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+    </Style>
+
+    <!-- 光标：可点击元素 -->
+    <Style x:Key="HandCursor" TargetType="FrameworkElement">
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+</ResourceDictionary>

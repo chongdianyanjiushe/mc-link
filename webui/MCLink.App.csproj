@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MCLink 原生 WPF 界面（替代 web/ 网页前端）。
+
+    构建：在 webui/ 目录执行 build.ps1（推荐，会处理本机缺失 SDK / ACL 受限等问题）
+          或 dotnet build -c Release
+
+    输出：bin\Release\net8.0-windows\MCLink.App.exe   （framework-dependent，需要 .NET 8 Desktop Runtime）
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>MCLink.App.Program</StartupObject>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+
+    <AssemblyName>MCLink.App</AssemblyName>
+    <RootNamespace>MCLink.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+
+    <Version>1.7.2</Version>
+    <FileVersion>1.7.2.0</FileVersion>
+    <AssemblyVersion>1.7.2.0</AssemblyVersion>
+    <Product>MCLink</Product>
+    <Company>MCLink</Company>
+    <Description>MCLink — Minecraft 整合包、模组下载与本地实例启动器</Description>
+    <Copyright>MCLink</Copyright>
+
+    <!-- 产物路径固定：打包器直接取 bin\Release\net8.0-windows\ 下全部文件 -->
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- 0 警告策略 -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>9999</WarningLevel>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnableDefaultApplicationDefinition>true</EnableDefaultApplicationDefinition>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 图标与外部资源随 exe 一起分发 -->
+    <Resource Include="Assets\app.ico" />
+    <!-- 深色版窗口图标（标题栏/任务栏用，与网页 favicon 同配色） -->
+    <Resource Include="Assets\app-dark.ico" />
+  </ItemGroup>
+
+</Project>

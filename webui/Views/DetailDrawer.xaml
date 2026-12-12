@@ -1,0 +1,356 @@
+<Window x:Class="MCLink.App.Views.DetailDrawer"
+        Icon="pack://application:,,,/Assets/app-dark.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:MCLink.App.Controls"
+        Title="项目详情"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        Background="Transparent"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+
+        <Style x:Key="LinkBtn" TargetType="Button" BasedOn="{StaticResource BtnSm}">
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Padding" Value="12,0" />
+        </Style>
+
+        <Style x:Key="StatLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+            <Setter Property="Margin" Value="0,3,0,0" />
+        </Style>
+
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="SubTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSoftBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="SmallIcon" TargetType="Path">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stroke" Value="{DynamicResource TextMutedBrush}" />
+        </Style>
+
+        <!-- 版本行 -->
+        <DataTemplate x:Key="VersionRow">
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1"
+                    CornerRadius="8" Padding="12,9" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Border Style="{DynamicResource Badge}" Height="19" Padding="7,0" Margin="8,0,0,0"
+                                    Background="{DynamicResource AccentSoftBrush}"
+                                    BorderBrush="{DynamicResource AccentLineBrush}" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ReleaseLabel}" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <TextBlock Text="{Binding DateText}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextFaintBrush}" />
+                            <TextBlock Text="·" FontSize="11.5" Margin="6,0"
+                                       Foreground="{DynamicResource TextFaintBrush}" />
+                            <TextBlock Text="{Binding SizeText}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextFaintBrush}" />
+                            <TextBlock Text="·" FontSize="11.5" Margin="6,0"
+                                       Foreground="{DynamicResource TextFaintBrush}" />
+                            <TextBlock Text="{Binding Downloads, StringFormat=⬇ {0:N0}}" FontSize="11.5"
+                                       Foreground="{DynamicResource TextFaintBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Style="{DynamicResource Btn}" Height="30" Padding="12,0" FontSize="12"
+                            Tag="{Binding}" Click="OnInstallVersion" VerticalAlignment="Center" Content="安装" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧遮罩 -->
+        <Border x:Name="Scrim" Grid.Column="0" Background="#B0000000" Cursor="Hand"
+                MouseLeftButtonUp="OnScrimClick" />
+
+        <!-- 右侧抽屉 -->
+        <Border x:Name="DrawerPanel" Grid.Column="1"
+                Background="{DynamicResource BgBrush}"
+                BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- ================= 头部 -->
+                <Border Grid.Row="0" Padding="32,26,64,24" ClipToBounds="True">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0.7,1">
+                            <GradientStop Color="{DynamicResource HeroTopColor}" Offset="0" />
+                            <GradientStop Color="{DynamicResource HeroMidColor}" Offset="0.55" />
+                            <GradientStop Color="{DynamicResource HeroBottomColor}" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+
+                    <Grid>
+                        <Ellipse Width="620" Height="360" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                 Margin="0,-160,-140,0" IsHitTestVisible="False">
+                            <Ellipse.Fill>
+                                <RadialGradientBrush GradientOrigin="0.5,0.5" Center="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                                    <GradientStop Color="#221BD96A" Offset="0" />
+                                    <GradientStop Color="Transparent" Offset="1" />
+                                </RadialGradientBrush>
+                            </Ellipse.Fill>
+                        </Ellipse>
+
+                        <StackPanel Orientation="Horizontal">
+                            <controls:RemoteImage Width="92" Height="92" CornerRadius="18" PlaceholderSize="38"
+                                                  Url="{Binding Icon}" VerticalAlignment="Top" />
+
+                            <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Style="{DynamicResource Chip}" Height="22" Padding="9,0"
+                                            Background="{Binding Source, Converter={StaticResource SourceBrush}, ConverterParameter=bg}"
+                                            BorderBrush="{Binding Source, Converter={StaticResource SourceBrush}, ConverterParameter=border}">
+                                        <TextBlock Text="{Binding SourceLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{Binding Source, Converter={StaticResource SourceBrush}, ConverterParameter=fg}"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border Style="{DynamicResource Chip}" Height="22" Padding="9,0" Margin="6,0,0,0"
+                                            Background="{DynamicResource AccentSoftBrush}"
+                                            BorderBrush="{DynamicResource AccentLineBrush}">
+                                        <TextBlock Text="{Binding TypeLabel}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock x:Name="TitleText" Text="{Binding Title}" FontSize="26" FontWeight="Bold"
+                                           Margin="0,10,0,0" Foreground="{DynamicResource TextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Path Data="{DynamicResource IconUser}" Style="{StaticResource SmallIcon}" />
+                                    <TextBlock Text="{Binding AuthorText}" FontSize="12.5" Margin="6,0,0,0"
+                                               Foreground="{DynamicResource TextMutedBrush}"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <TextBlock Text="{Binding Description}" FontSize="13" Margin="0,10,0,0"
+                                           LineHeight="21" MaxHeight="63" TextWrapping="Wrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextSoftBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ================= 内容 -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="32,18,32,40">
+
+                        <!-- 统计 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding DownloadsText}" Style="{StaticResource StatValue}" />
+                                <TextBlock Text="下载量" Style="{StaticResource StatLabel}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding FollowsText}" Style="{StaticResource StatValue}" />
+                                <TextBlock Text="关注数" Style="{StaticResource StatLabel}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding VersionCountText}" Style="{StaticResource StatValue}" />
+                                <TextBlock Text="游戏版本" Style="{StaticResource StatLabel}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="3">
+                                <TextBlock Text="{Binding LicenseText}" Style="{StaticResource StatValue}" />
+                                <TextBlock Text="许可协议" Style="{StaticResource StatLabel}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="{Binding UpdatedText}" Style="{StaticResource StatValue}" />
+                                <TextBlock Text="最近更新" Style="{StaticResource StatLabel}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- 分类 chip -->
+                        <ItemsControl x:Name="CategoryList" Margin="0,14,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{DynamicResource Chip}" Margin="0,0,6,6">
+                                        <TextBlock Text="{Binding}" Style="{DynamicResource BadgeText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 链接 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="SiteBtn" Style="{StaticResource LinkBtn}" Click="OnOpenSite">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{DynamicResource IconGlobe}" Style="{StaticResource SmallIcon}"
+                                          Stroke="{DynamicResource AccentBrush}" />
+                                    <TextBlock x:Name="SiteText" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="SourceBtn" Style="{StaticResource LinkBtn}" Click="OnOpenSource"
+                                    Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{DynamicResource IconCode}" Style="{StaticResource SmallIcon}" />
+                                    <TextBlock Text="源代码" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="IssuesBtn" Style="{StaticResource LinkBtn}" Click="OnOpenIssues"
+                                    Visibility="Collapsed">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{DynamicResource IconIssue}" Style="{StaticResource SmallIcon}" />
+                                    <TextBlock Text="问题反馈" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- 安装区 -->
+                        <Border Style="{DynamicResource CardBorder}" Padding="16" Margin="0,16,0,0">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{DynamicResource IconSettings}" Style="{StaticResource SmallIcon}"
+                                          Stroke="{DynamicResource AccentBrush}" />
+                                    <TextBlock Text="安装到实例" Style="{StaticResource SubTitle}" Margin="7,0,0,0" />
+                                </StackPanel>
+
+                                <ComboBox x:Name="TargetCombo" Style="{DynamicResource Combo}" Margin="0,12,0,0" />
+
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button x:Name="InstallBtn" Style="{DynamicResource BtnPrimary}" Height="34"
+                                            MinWidth="132" Click="OnInstall">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{DynamicResource IconDownload}" Width="14" Height="14"
+                                                  Stretch="Uniform" Stroke="{DynamicResource OnAccentBrush}"
+                                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock x:Name="InstallText" Text="安装到实例" Margin="6,0,0,0"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="CreateBtn" Style="{DynamicResource Btn}" Height="34" Margin="10,0,0,0"
+                                            Click="OnCreateInstance">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{DynamicResource IconPlus}" Width="13" Height="13"
+                                                  Stretch="Uniform" Stroke="{DynamicResource TextMutedBrush}"
+                                                  StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  VerticalAlignment="Center" />
+                                            <TextBlock Text="新建实例并安装" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+
+                                <TextBlock x:Name="NoInstanceHint" Text="还没有实例：右侧按钮可以直接新建一个并安装。"
+                                           Style="{DynamicResource FieldHint}" Visibility="Collapsed" />
+                                <TextBlock x:Name="CompatText" Style="{DynamicResource FieldHint}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 版本列表 -->
+                        <Grid Margin="0,20,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{DynamicResource IconLayers}" Style="{StaticResource SmallIcon}"
+                                      Stroke="{DynamicResource AccentBrush}" />
+                                <TextBlock Text="版本列表" Style="{StaticResource SubTitle}" Margin="7,0,0,0" />
+                            </StackPanel>
+                            <TextBlock x:Name="VersionCountText2" FontSize="11.5" HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                        </Grid>
+
+                        <StackPanel x:Name="VersionSkeleton" Margin="0,10,0,0" Visibility="Collapsed">
+                            <Border Height="42" CornerRadius="8" Background="{DynamicResource SurfaceBrush}"
+                                    Margin="0,0,0,8" />
+                            <Border Height="42" CornerRadius="8" Background="{DynamicResource SurfaceBrush}"
+                                    Margin="0,0,0,8" />
+                            <Border Height="42" CornerRadius="8" Background="{DynamicResource SurfaceBrush}" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="VersionEmpty" Text="暂无版本信息。" FontSize="12.5" Margin="0,10,0,0"
+                                   Foreground="{DynamicResource TextFaintBrush}" Visibility="Collapsed" />
+
+                        <ItemsControl x:Name="VersionList" Margin="0,10,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <StaticResource ResourceKey="VersionRow" />
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 简介 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Path Data="{DynamicResource IconFile}" Style="{StaticResource SmallIcon}"
+                                  Stroke="{DynamicResource AccentBrush}" />
+                            <TextBlock Text="简介" Style="{StaticResource SubTitle}" Margin="7,0,0,0" />
+                        </StackPanel>
+                        <TextBlock x:Name="BodyHost" FontSize="13" LineHeight="22" TextWrapping="Wrap"
+                                   Margin="0,10,0,0" Foreground="{DynamicResource TextSoftBrush}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 关闭按钮 -->
+                <Button Style="{DynamicResource BtnIcon}" Width="34" Height="34" HorizontalAlignment="Right"
+                        VerticalAlignment="Top" Margin="0,18,18,0" Click="OnClose" ToolTip="关闭">
+                    <Path Data="{DynamicResource IconClose}" Width="16" Height="16" Stretch="Uniform"
+                          Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
